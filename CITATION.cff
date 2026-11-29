@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite the version record when referring to this result."
+title: "Polynomial-time verification of width-two ReLU networks on an interval"
+authors:
+  - name: "DannyExperiments"
+version: "1.0.0"
+doi: "10.5281/zenodo.24640240"
+repository-code: "https://github.com/DannyExperiments/width-two-relu-verification"
+keywords:
+  - ReLU networks
+  - exact reachability
+  - polynomial-time verification
+  - piecewise-linear functions
+  - binary rational arithmetic
+date-released: 2026-11-29

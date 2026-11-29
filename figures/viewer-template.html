@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Where the folds go</title>
+<style>body{margin:2em auto;padding:0 1em;max-width:54em;font:17px system-ui,sans-serif;color:#173240;background:#f9f8f1}h1{font:normal 2.2em Georgia,serif}svg{display:block;width:100%;background:#fffef9;border:1px solid #d2d9d2;margin:1em 0}label{display:block;margin:.65em 0}input{vertical-align:middle;width:min(55%,25em)}output{margin-left:.4em}</style>
+<h1>Where the folds go</h1><p>The teal path keeps the input coordinate x as well as the hidden coordinates h₁,h₂. The orange projection retains only the reachable hidden states.</p>
+<label>Hidden layer <input id="stage" type="range" min="0" max="8" value="4"><output id="l"></output></label>
+<label>Rotate <input id="angle" type="range" min="0" max="70" value="30"><output id="a"></output></label>
+<svg id="plot" viewBox="0 0 840 350" aria-label="Input-parametrized path in three dimensions and its hidden projection"></svg><p id="caption" aria-live="polite"></p>
+<script>
+const stages=/*STAGES*/[],plot=document.getElementById('plot'),angle=document.getElementById('angle'),stage=document.getElementById('stage');
+function draw(){let s=stages[Number(stage.value)],t=Number(angle.value)*Math.PI/180;document.getElementById('l').value=s.layer;document.getElementById('a').value=angle.value+'°';plot.replaceChildren();
+function add(tag,props){let el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let [k,v] of Object.entries(props))el.setAttribute(k,v);plot.appendChild(el);return el}
+function path(pts,color,w){add('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':w})}
+function xyz([x,h,v]){return[55+150*h+108*Math.cos(t)*x,225-40*h-100*v+95*Math.sin(t)*x]}
+function uv([u,v]){return[530+127*u,245-142*v]}
+for(let i=0;i<5;i++){path([xyz([i/4,0,0]),xyz([i/4,2,0])],'#c6d6d1',1);path([xyz([0,i/2,0]),xyz([1,i/2,0])],'#c6d6d1',1)}
+path([xyz([0,0,1]),xyz([0,0,0]),xyz([1,0,0])],'#66828a',2);path(s.vertices.map(xyz),'#177c71',4);path([uv([0,1]),uv([0,0]),uv([2.1,0])],'#66828a',2);path(s.shadow.map(uv),'#b45326',5);
+function label(x,y,msg){add('text',{x,y,fill:'#365764'}).textContent=msg}label(35,38,'Input and both hidden coordinates');label(520,38,'Hidden image');label(516,94,'h₂');label(795,262,'h₁');label(28,114,'h₂');label(350,159,'h₁');let end=xyz([1,0,0]);label(end[0],end[1]+22,'input x');
+document.getElementById('caption').textContent=s.intervals+' input interval'+(s.intervals===1?'':'s')+' project onto '+s.pieces+' hidden segment'+(s.pieces===1?'':'s')+'. The network can fold again without retaining the input labels.'}
+stage.oninput=angle.oninput=draw;draw()
+</script></html>

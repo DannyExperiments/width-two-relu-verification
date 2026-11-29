@@ -1,0 +1,1 @@
+Tectonic compiled the manuscript offline from cached TeX inputs. BibTeX completed with amsplain. Logs showed no undefined citations, unresolved references or overflowing boxes. The three letter-size pages were rendered and visually reviewed. No author line.

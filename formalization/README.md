@@ -1,0 +1,3 @@
+# Lean coverage
+
+Both standalone files import the Lean 4.30.0 standard library. `LineImage.lean` proves that the rational pointwise ReLU image of an affine line lies on an axis or equals the usual affine parametrization with both coordinates active. `PieceCount.lean` assumes the two geometric one-step count inequalities and proves both final size bounds for every natural depth. The argument covering whole real segments, the derivation of those inequalities and polynomial bit complexity are in the paper. The full verification algorithm has no end-to-end Lean certificate. [Axiom report](../receipts/lean-axioms.txt)

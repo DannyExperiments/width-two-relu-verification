@@ -1,0 +1,2 @@
+320 seeded rational networks: full planar image agrees with independent input-mask enumeration at every layer.
+Five degenerate/coincident/folded controls and 300 consecutive tent folds passed.

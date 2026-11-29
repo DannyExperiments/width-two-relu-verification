@@ -1,0 +1,65 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hmargin=1in,top=.85in,bottom=.85in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\ReLU}{ReLU}
+\newcommand{\R}{\mathbb R}
+\title[Verification at width two]{Polynomial-time verification of width-two ReLU networks on an interval}
+\date{29 November 2026}
+\begin{document}
+\begin{abstract}
+Given a rational feedforward ReLU network of width two with scalar input and scalar output, we decide in deterministic polynomial time whether an input in $[0,1]$ satisfies a specified rational affine output equality or inequality. We maintain the exact hidden image as a union of closed segments and points. After $t$ explicitly given layers, its nondegenerate segments occupy at most $1+2t$ supporting lines, and at most $1+2t^2$ pieces suffice altogether. The bound applies to binary rational coefficients with no restriction on their magnitudes.
+\end{abstract}
+\maketitle
+
+\section{The interval verification problem}
+Let $N=A_{\rm out}\circ R_L\circ\cdots\circ R_1\circ A_{\rm in}$, where $A_{\rm in}:\R\to\R^2$ and $A_{\rm out}:\R^2\to\R$ are affine and
+\[
+ R_j(z)=\ReLU(W_jz+b_j),\qquad \ReLU(v)_i=\max\{v_i,0\}.
+\]
+The matrices and biases are given explicitly as binary rationals. Given rational $a,b$ and a relation $\bowtie$ among $=,<,\le,>,\ge$, the question is whether there is $x\in[0,1]$ with $aN(x)+b\bowtie0$. Bournez, Cohen, Cohen and Wurm distinguish verification on all of $[0,1]$ from verification on a succinctly given discrete encoding set and ask for the complexity at width two \cite[\S\S2,6]{bournez}. We answer the whole-interval question.
+
+\begin{theorem}
+For this network model the existential output test belongs to $\mathrm P$. At depth $t$, the exact hidden image admits a representation by at most $1+2t^2$ rational segments or singleton points. At most $1+2t$ distinct lines support its nondegenerate segments.
+\end{theorem}
+
+The input may traverse the same segment many times. A state representation can forget how often and in what order a point is reached: every subsequent layer depends solely on its present two coordinates. This observation allows exact merging even for networks with exponentially many linear pieces as functions of the input.
+
+\section{Exact propagation}
+The initial image $A_{\rm in}([0,1])$ is one closed segment or point. Represent each later image by singleton points and nondegenerate segments. Group the latter by their entire supporting line. On each line store the union as maximal closed intervals, merging overlapping intervals and intervals with a common endpoint. Positive gaps are retained.
+
+Write the two preactivation functions of one layer as $f_1,f_2$. On a supporting line $H$, each restriction is constant or has a unique zero. For a nonconstant restriction, cut the stored interval at this zero if the zero lies in its relative interior. Do this for both functions. Each resulting interval has fixed preactivation signs on its relative interior. The layer is affine there, and the same affine formula extends to both endpoints by continuity. Mapping the endpoints therefore gives its exact image, allowing a segment to collapse to a singleton. Map each stored singleton directly. Group and merge again. An identically zero preactivation introduces no cuts. Closed pieces may share an endpoint without changing their union, even if the assigned masks differ there.
+
+On every piece of the final image, $aA_{\rm out}+b$ takes exactly the closed interval between its two endpoint values. Testing those intervals decides each relation, with strict comparisons for strict inequalities. Alternatively the full continuous scalar image of $[0,1]$ is itself an interval, so its attained global minimum and maximum suffice.
+
+\section{Why the list stays short}
+Let $\ell_t$ count lines carrying positive-length segments and let $m_t$ count all pieces after merging. For each input line, the unmasked affine map $z\mapsto Wz+b$ has image a point or one line. Each output segment whose interior has both coordinates active lies on this affine image. Every other nondegenerate segment, including one with a preactivation identically zero, lies on one of the two coordinate axes. A point cannot give a nondegenerate output. Consequently
+\[
+ \ell_{t+1}\le\ell_t+2.
+\]
+Moreover each preactivation introduces at most one isolated cut on an entire input line. The stored intervals on this line have disjoint interiors. Hence each cut increases the piece count by at most one, irrespective of the number of stored intervals on that line. Mapping and merging cannot increase the count of the resulting pieces. Thus
+\[
+ m_{t+1}\le m_t+2\ell_t.
+\]
+Since $m_0=1$ and $\ell_0\le1$, we obtain $\ell_t\le1+2t$ and $m_t\le1+2\sum_{j=0}^{t-1}(1+2j)=1+2t^2$. Singletons may be deduplicated or deleted when already contained in a stored segment; either operation preserves the bound.
+
+\section{Binary encoding lengths}
+Let $B$ be the total input length. Use homogeneous coordinates and represent each layer's affine part by a rational $3\times3$ matrix. Clear denominators in each matrix separately by their product. The sum of the bit lengths of these common denominators, and the sum of the logarithms of the magnitudes of the resulting integer entries maximized per layer, are $O(B)$: the dimension is fixed and every layer is explicitly listed. Products of these matrices over any subchain have polynomial-bit entries. Indeed, denominators multiply, and at each multiplication of integer matrices an entry magnitude grows by at most three times the current maximal entry magnitude times that of the new factor. The same size estimates apply with any fixed sequence of diagonal activation masks, preserving the homogeneous coordinate.
+
+Every supporting line is an affine image of the initial line or an axis introduced at an earlier layer, carried forward by a contiguous run of unmasked affine maps. To see this, trace a nondegenerate segment backward through its parent at each layer. An axis output can start a fresh description. A nonaxis output lies along the unmasked affine image of its parent line; the image cannot be a point here. The initial lift and both axes have polynomial-size rational parametrizations. The product estimate gives a parametrization $z=p+sq$ of every support with polynomial-bit $p,q$.
+
+At a genuine cut solve $f_i(p+sq)=0$; the coefficient of $s$ is nonzero. This constant number of rational arithmetic operations produces a polynomial-bit cut point. Every endpoint generated afterward comes from an original endpoint or such a cut, carried forward under a sequence of masked affine maps. Merging selects endpoints already present. The product bound thus also applies to all reduced rational endpoints. An implementation may reconstruct its line keys from its stored endpoints by slope and intercept, with vertical lines treated separately. Each key and each intersection uses a fixed number of rational operations on polynomial-bit inputs. Sorting and merging polynomially many such values at each of the explicitly listed layers gives polynomial bit running time.
+
+\section{Example, comparison and limits}
+From $(x,0)$ apply first $(\ReLU(2x),\ReLU(2x-1))$, then map $(u,v)$ to $(\ReLU(u-2v),0)$. The resulting scalar on the first coordinate is the tent function, rising from zero to one and falling back to zero. Both halves cover the very same horizontal segment. Iterating the two-layer block $k$ times gives $2^k$ monotonic input intervals and leaves the hidden image after each entire block equal to $[0,1]\times\{0\}$.
+
+Preactivation splitting and the collapse of one-active outputs to coordinate axes are known \cite{liu}. ExactLine \cite{exactline} follows the piecewise-linear restriction along the original input. The bounds here concern the merged image in hidden space. The algorithm leaves open the discrete encoding-set variant. A predicate involving the original input separately, such as $N(x)>x$, needs the association between input and output and is outside the theorem. NP-hardness of the present decision problem under polynomial-time many-one reductions would imply $\mathrm P=\mathrm{NP}$.
+
+The accompanying exact rational replay compares full planar unions with enumeration of input activation regions. The Lean files verify the rational-line/axes identity and derive the numerical bounds from the two recurrences. The exact propagation and polynomial bit-complexity argument appear above. Internally reviewed, not peer reviewed.
+\bibliographystyle{amsplain}
+\bibliography{references}
+\end{document}
